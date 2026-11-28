@@ -1,4 +1,4 @@
-# PCC gidas – turinio failai (v3.10, 2026-11-13)
+# PCC gidas – turinio failai (v3.11, 2026-11-28)
 
 Turinys PCC gidui (1040 medkuopa), parašytas **March gido duomenų formatais**. Įdėkite failus į perstatytos programėlės šaknį vietoje March failų.
 
@@ -121,3 +121,8 @@ Atnaujinti: turinio failai redaguojami tiesiogiai (generatoriaus ir tikrintuvo r
 16. **Gyvasis kraujo bankas**: titro riba (< 1:256), donorų tyrimų dažnis (90–120 d.) – suderinti su LK SOP.
 17. **Lygių priskyrimas**: Foley, IO šalinimas, žaizdų plovimas – CMC; NPWT, eskarotomija, ketamino infuzija – CPP?
 18. **PCC įsivertinimo lapas** – ne oficialus; reikia patvirtinimo arba kuopos formos.
+
+## v3.11 (2026-11-28) – kraujo transfuzijos įrankis
+- `sarasai.js` → `window.ETC.wbb`: šviežio viso kraujo kontrolinis sąrašas (rinkinys + A–H, ★ kritiniai žingsniai, EldonCard ir reakcijų lentelės) ir mokymosi medžiaga iš kuopos transfuzijų kurso – tas pats kaip ETC v59; skiriasi tik nuorodos (įgūdžiai #7, #6, #32, skysčių balansas) ir galvos traumos tikslas „PCC (JTS DCR) – sAKS ≥ 110 mm Hg (#32)“.
+- Įrankis #/pilnas-kraujas (plytelė „Transfuzija“ – nuo CMC lygio), #/pilnas-kraujas/mokymasis. „Į skysčius ir kortelę“ – 450 ml „Kraujas / produktai“ skysčių balanse (vienam perpylimui – vienas įrašas), iš jo – eilutė kortelėje.
+- Terminas „pilnas kraujas“ → „visas kraujas“.

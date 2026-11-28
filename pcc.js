@@ -846,7 +846,7 @@ const PC = (() => {
         let h = '<div class="mqrow">' + L.map(([k, t]) => `<button class="mqc${s.typ === k ? ' on' : ''}" data-pa="typ" data-v="${k}" aria-pressed="${s.typ === k}">${t}</button>`).join('') + '</div>' +
           `<div class="mqdisp"><b class="cur">${esc(s.ml || '0')}</b><small>ml</small></div><div class="mqrow">` + q.map(m => `<button class="mqc${String(m) === s.ml ? ' on' : ''}" data-pa="q" data-v="${m}">${m} ml</button>`).join('') + '</div>' +
           kpad('ml', '<button data-pa="ml" data-v="clr" aria-label="Išvalyti">C</button>', kDel('ml')) + '<div class="mqlab">Laikas</div>' + tRow(TBACK.concat([[60, '−1<span class="mqtos"> val.</span>']])) +
-          `<label class="mqf">Pastaba<input class="inp" data-si="note" data-dict value="${esc(s.note)}" placeholder="${s.k === 'in' ? 'pvz. Ringerio laktatas, pilnas kraujas O' : 'pvz. drenas D'}" autocomplete="off"></label>`;
+          `<label class="mqf">Pastaba<input class="inp" data-si="note" data-dict value="${esc(s.note)}" placeholder="${s.k === 'in' ? 'pvz. Ringerio laktatas, visas kraujas O' : 'pvz. drenas D'}" autocomplete="off"></label>`;
         const ok2 = +s.ml > 0;
         return { title: s.k === 'in' ? 'Įvesta (skysčiai)' : 'Išskirta', h, foot: `<button class="btn pri mqsave" data-pa="save"${ok2 ? '' : ' disabled'}>${ok2 ? 'Įrašyti: ' + esc(ioName(s.k, s.typ)) + ' ' + s.ml + ' ml · ' + dhm(shTs()) : 'Įveskite kiekį'}</button>` };
       }
@@ -1109,6 +1109,17 @@ const PC = (() => {
       if (m.kind === 'int') { const tok = m.name + (m.note ? ' (' + m.note + ')' : '') + ' ' + dhm(m.t); c.txTxt = String(c.txTxt || '').split('; ').filter(y => y !== tok).join('; '); }
     });
   }
+  // Transfuzijos įrankis (KR, TCFG.krLog): perpiltas šviežio viso kraujo vienetas (450 ml) – į skysčių balansą „Kraujas / produktai“ ir kortelę; vienam perpylimui – vienas įrašas
+  function krLog(w) {
+    const x = X(); if (!x) return toast('Nėra sužeistojo');
+    const t = +w.t2 || Date.now(), id = 'kr' + t.toString(36);
+    if (x.r.io.some(e => e.id === id)) return toast('Šis vienetas jau įrašytas (' + dhm(t) + '). Kitam vienetui – „Naujas perpylimas“');
+    const note = 'Šviežias visas kraujas' + (w.don || w.donG ? ' – donoras ' + [w.don, w.donG].filter(Boolean).join(' ') : '');
+    const e = { id, k: 'in', type: 'kraujas', ml: 450, t, note };
+    upd(x.pid, r => { r.io.push(e); r.io.sort((a, b) => a.t - b.t); });
+    mcCard(x.pid, c => { c.rows = (c.rows || []).concat([{ g: 'bl', name: note, dose: '450 ml', route: '', time: hm(t), t, src: 'pcc:' + id }]); });
+    toast('Įrašyta: kraujas 450 ml · ' + dhm(t) + ' – skysčių balansas ir kortelė' + (x.tot > 1 ? ' (sužeistasis #' + x.n + ')' : ''));
+  }
   // Greiti veiksmai iš paciento ekrano / juostos (TCFG.hub.quickAct)
   function quick(k, o) {
     const x = X(); if (!x) return;
@@ -1262,7 +1273,7 @@ const PC = (() => {
   ];
 
   return { st, sec, timers, page, remView, homeBanner, nav, barExtra, quick, act, onInput, tick, settings, dataSettings, sourceRows, remSettings, searchTools,
-    remHook, remDone, remSnz, remCount, importZ, isPcc, exportRec, importRec, hasData, recSummary, exportAll, importText,
+    remHook, remDone, remSnz, remCount, importZ, krLog, isPcc, exportRec, importRec, hasData, recSummary, exportAll, importText,
     // testams ir kitiems moduliams
     X, careState, medState, urine, ioTot, tqs, tqState, teleText, atmistText, worse, abn };
 })();

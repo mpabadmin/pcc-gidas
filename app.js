@@ -76,6 +76,7 @@ function view(p, q) {
     case 'idiegimas': return V.install();
     case 'treniruote': return V.train(q);
     case 'skenuoti': return SK.view();
+    case 'pilnas-kraujas': return KR.view(p[1]);
     case 'korteles': return FC.view();
     case 'gks': return GK.view();
     case 'vertinimas': return VL.view(p[1]);
@@ -192,6 +193,7 @@ app.addEventListener('click', e => {
   if (/^fc-/.test(d.act)) { FC.act(el); return; }
   if (/^op-/.test(d.act)) { OP.act(el); return; }
   if (/^gl-/.test(d.act)) { GL.act(el); return; }
+  if (/^kr-/.test(d.act)) { KR.act(el, e); return; }
   switch (d.act) {
     case 'ck': {
       ckToggle(d.l, +d.i); el.classList.toggle('on'); el.setAttribute('aria-checked', el.classList.contains('on'));
@@ -280,7 +282,7 @@ app.addEventListener('click', e => {
 
 app.addEventListener('keydown', e => {
   const t = e.target, a = t.dataset && t.dataset.act;
-  if ((e.key === 'Enter' || e.key === ' ') && (a === 'ck' || a === 'tikcls' || a === 'yt' || a === 'mp4' || a === 'ex-ck' || a === 'gl-tg' || a === 'pc-evck')) { e.preventDefault(); t.click(); }
+  if ((e.key === 'Enter' || e.key === ' ') && (a === 'ck' || a === 'tikcls' || a === 'yt' || a === 'mp4' || a === 'ex-ck' || a === 'gl-tg' || a === 'pc-evck' || a === 'kr-ck')) { e.preventDefault(); t.click(); }
   if ((e.key === 'Enter' || e.key === ' ') && a === 'mc-mdel' && !(t instanceof HTMLButtonElement)) { e.preventDefault(); MC.act(t, e); } // SVG žymė
 });
 
@@ -291,6 +293,7 @@ function toolInput(t) {
   if (d.sk != null) { SK.onInput(t); return true; }
   if (d.mc || d.mcf || d.mcm != null || d.mctq || d.mcp != null || d.mcr || d.mcas) { MC.onInput(t); return true; }
   if (d.sr) { SR.onInput(t); return true; }
+  if (d.kr) { KR.onInput(t); return true; }
   if (d.pc) { PC.onInput(t); return true; }
   if (d.vl) { VL.onInput(t); return true; }
   return false;
@@ -311,7 +314,7 @@ app.addEventListener('input', e => {
   } else history.replaceState(history.state, '', '#/paieska' + (empty ? '' : '?q=' + encodeURIComponent(v)));
 });
 
-setInterval(() => { if (!tmEdit) updTimers(); REM.tick(); HUB.tick(); PC.tick(); }, 30000);
+setInterval(() => { if (!tmEdit) updTimers(); REM.tick(); HUB.tick(); PC.tick(); KR.tick(); }, 30000);
 addEventListener('keydown', e => { if (e.key === 'Escape' && HUB.isOpen()) HUB.esc(); });
 setTimeout(() => REM.tick(), 3000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !tmEdit) updTimers(); });

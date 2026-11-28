@@ -138,7 +138,7 @@ const V = {
   // Sužeistojo įrankiai (PCC): stebėjimo lapas, skysčiai, vaistai, priežiūra, paros laikrodis, turniketai, evakuacija – dabartiniam pacientui
   careTiles() {
     return '<div class="tools t3">' +
-      tile('#/pacientas?t=rod', ICO.vit, 'Rodikliai', pcSt(() => PC.st('rod'))) + tile('#/pacientas?t=sks', ICO.drop, 'Skysčiai', pcSt(() => PC.st('sks'))) +
+      tile('#/pacientas?t=rod', ICO.vit, 'Rodikliai', pcSt(() => PC.st('rod'))) + tile('#/pacientas?t=sks', ICO.drop, 'Skysčiai', pcSt(() => PC.st('sks'))) + (typeof KR !== 'undefined' && ok('CMC') ? tile('#/pilnas-kraujas', ICO.bag, 'Transfuzija', stOf(() => KR), 'Kraujo transfuzija') : '') +
       tile('#/pacientas?t=vst', ICO.syr, 'Vaistai', pcSt(() => PC.st('vst')), 'Vaistai ir veiksmai') + tile('#/pacientas?t=prz', ICO.care, 'Priežiūra', pcSt(() => PC.st('prz')), 'Priežiūros grafikas') +
       tile('#/laikrodis', ICO.clock, 'Paros laikrodis', pcSt(() => PC.st('clock')), 'Paros priežiūros laikrodis') +
       tile('#/gks', ICO.gks, 'GKS', stOf(() => GK).replace(/^Paskutinė: /, ''), 'GKS skaičiuoklė') + tile('#/turniketai', ICO.tq, 'Turniketai', pcSt(() => PC.st('tq'))) + tile('#/evakuacija', ICO.evac, 'Evakuacija', pcSt(() => PC.st('evac')), 'Pasiruošimas evakuacijai') + '</div>';

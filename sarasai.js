@@ -14,7 +14,7 @@ const E = window.ETC;
 const sk = (n, t) => `<a href="#/igudis/${n}">${t || 'Įgūdis #' + n}</a>`;
 const vs = (id, t) => `<a href="#/vaistas/${id}">${t}</a>`;
 
-E.versija = '2026-11-13 v3.10 (suderinta su ETC gidu: gliukozė 200 ml 10 % (20 g), fentanilis 50 mcg kas 30 min; 9-Line prilipusi juosta „Skaityti per radiją“; GKS rezultato juosta pirštinių režime)';
+E.versija = '2026-11-28 v3.11 (Kraujo transfuzija: šviežio viso kraujo kontrolinis sąrašas A–H ir mokymosi medžiaga – kaip ETC gide; perpiltas vienetas – į skysčių balansą ir kortelę)';
 E.programa = 'PCC gidas';
 
 // ───────── FAZĖS ─────────
@@ -54,7 +54,7 @@ E.sarasai = {
     items: [
       { t: 'Šoko požymiai: sAKS < 100, pulsas > 100, šaltos galūnės, lėtas kapiliarų prisipildymas, sutrikusi sąmonė', k: true, sk: 6 },
       { t: 'TXA 2 g IV / IO – jei dar negavo ir ≤ 3 val. nuo sužeidimo', g: 'CMC', r: '#/vaistas/txa', tm: 'trauma' },
-      { t: 'Kraujas: pilnas kraujas → 1 : 1 : 1 → 1 : 1 → plazma ar eritrocitai; kristaloidai – paskutinė išeitis', g: 'CMC', k: true, sk: 7,
+      { t: 'Kraujas: visas kraujas → 1 : 1 : 1 → 1 : 1 → plazma ar eritrocitai; kristaloidai – paskutinė išeitis', g: 'CMC', k: true, sk: 7,
         s: ['Grupei tapatus – tik patvirtinus Eldon kortele; kariniu ženkleliu nesiremti', 'Pilti per šildytuvą; kraujo ir vaistų viena linija neleisti'] },
       { t: 'Kalcis po pirmo vieneto, toliau po kas 4 vienetų', g: 'CMC', r: '#/vaistas/kalcis' },
       { t: 'Tikslas: radialinis pulsas ar gerėjanti sąmonė → sAKS ≈ 100 mm Hg (90–110), kai gaivinama krauju; 80–90 mm Hg, jei kraujo nėra (JTS DCR)', k: true, s: ['Galvos trauma – sAKS ≥ 110 mm Hg (JTS DCR); lauke (TCCC 2026, March gidas) – > 100 mm Hg', 'Pasiekus tikslą – gaivinimą nutraukti'],
@@ -402,7 +402,7 @@ E.puslapiai = {
     title: 'Gaivinimas PCC metu (DCR)', sub: 'Kraujas, kalcis, TXA, tikslai ir kada sustoti',
     html:
       '<p>PCC gaivinimo principai tie patys kaip TCCC: pirmiausia sustabdyti kraujavimą ir perpilti kraują. Kraujas veiksmingiausias per ~30 min nuo sužeidimo.</p>' +
-      '<h3>Produktų eilė</h3><ol><li>Pilnas kraujas (mažo titro O; šviežias – iš ištirtų donorų)</li><li>Plazma : eritrocitai : trombocitai 1 : 1 : 1</li><li>Plazma : eritrocitai 1 : 1</li><li>Plazma ar eritrocitai</li><li>Kristaloidai – paskutinė išeitis: blogina koaguliopatiją</li></ol>' +
+      '<h3>Produktų eilė</h3><ol><li>Visas kraujas (mažo titro O; šviežias – iš ištirtų donorų)</li><li>Plazma : eritrocitai : trombocitai 1 : 1 : 1</li><li>Plazma : eritrocitai 1 : 1</li><li>Plazma ar eritrocitai</li><li>Kristaloidai – paskutinė išeitis: blogina koaguliopatiją</li></ol>' +
       '<p>Liofilizuota plazma tinka pradėti gaivinimą, kol ruošiamas kraujas. Grupei tapatus kraujas – tik patvirtinus grupę Eldon kortele; karinio ženklelio duomenys klaidingi ~4 % atvejų.</p>' +
       '<h3>Vaistai</h3><ul><li>' + vs('txa', 'TXA') + ' – 2 g IV / IO, ne vėliau kaip per 3 val. (TCCC 2026).</li><li>' + vs('kalcis', 'Kalcis') + ' – po pirmo vieneto, toliau po kas 4 vienetų.</li></ul>' +
       '<h3>Tikslai</h3><div class="tw"><table><tr><th>Minimum</th><th>Geriau</th><th>Geriausia</th></tr><tr><td>Čiuopiamas radialinis pulsas ar gerėjanti sąmonė</td><td>sAKS > 90 mm Hg</td><td>sAKS ≈ 100 mm Hg (90–110), kai gaivinama krauju</td></tr></table></div>' +
@@ -618,3 +618,312 @@ window.ETC.vertinimai = [{
       { n: 'c', t: 'Perdavė DD1380 ir stebėjimo lapą' }] }
   ]
 }];
+
+// Šviežias visas kraujas („vaikščiojantis kraujo bankas“) – kontrolinis sąrašas ir mokymosi medžiaga (tools.js KR; kodas vienodas ETC ir PCC giduose, nuorodos ir įgūdžių numeriai – PCC).
+// Kontrolinis sąrašas – „Šviežio viso kraujo paėmimas ir transfuzija TCCC sąlygomis“ (v3, kuopos medžiaga): TCCC CMC 11 modulis,
+// EldonCard įgūdžių kortelė, JTS Whole Blood Transfusion CPG ID 21, TCCC gairės 2026-05-01. Mokymasis – kuopos transfuzijų kurso paskaita (2026-11).
+// Žingsnis: { id, l: raidė, pav: trumpas, pil: visas pavadinimas, sub, items: [tekstas arba { t, k: 1 – kritinis saugumo žingsnis }], tbl?, note?, warn?, inp?, tm? }
+window.ETC.wbb = (function () {
+const K = t => ({ t, k: 1 });
+const tbl = (h, rows, note) => ({ h, rows, note });
+return {
+ steps: [
+  {
+   id: 'rin', l: '✚', pav: 'Rinkinys', pil: 'Rinkinys vienam paėmimui ir transfuzijai',
+   sub: 'Patikrinkite prieš pradėdami',
+   items: [
+    'Kraujo paėmimo maišelis su CPD ar CPDA-1 (integruota 16 G adata)',
+    'EldonCard rinkinys donorui ir recipientui: kortelė, lancetas, alkoholio servetėlė, lašintuvas, ≥ 4 EldonStick lazdelės, plėvelė',
+    'Vandens šaltinis (pvz., gertuvė)',
+    'Pirštinės, aštrių atliekų konteineris',
+    'Veninis turniketas, chlorheksidino ar alkoholio servetėlės',
+    'Hemostatinis spaustukas (vamzdeliui užspausti)',
+    'Tūrio kontrolės priemonė: ~16,5 cm zip-tie, ~25 cm virvutė arba svarstyklės',
+    'Nenutrinamas žymeklis, maišelio etiketė',
+    'Kraujo perpylimo sistema su 170–210 µm filtru',
+    'Skysčių šildytuvas (38 °C, iki 150 ml/min)',
+    'Recipientui: 18 G intraveninis kateteris ar intrakaulinės prieigos įrenginys; mėgintuvėlis ikitransfuziniam mėginiui',
+    'Kalcis: 10 % kalcio gliukonatas 30 ml arba 10 % kalcio chloridas 10 ml',
+    '0,9 % natrio chlorido tirpalas arba Ringerio laktato tirpalas (atskira linija)',
+    'Vaistai: epinefrinas 0,3 mg (1:1000), difenhidraminas 25 mg, metilprednizolonas 40 mg',
+    'Marlė, spaudžiamasis tvarstis, pleistras',
+    'Geriamasis vanduo ar rehidratacinis tirpalas donorui',
+    'TCCC kortelė (DD 1380), donorų sąrašas'
+   ]
+  },
+  {
+   id: 'a', l: 'A', pav: 'Sprendimas', pil: 'Sprendimas ir pasirengimas',
+   items: [
+    K('Indikacija: hemoraginis šokas'),
+    K('Išorinis kraujavimas sustabdytas; intraveninė (18 G) ar intrakaulinė prieiga įvesta; traneksamo rūgštis 2 g suleista'),
+    'Kraujo produktas pasirinktas pagal TCCC gairių prioritetus: šaldytas mažo titro 0 grupės visas kraujas → iš anksto ištirtas mažo titro 0 grupės šviežias visas kraujas → plazma, eritrocitai ir trombocitai 1:1:1 → plazma ir eritrocitai 1:1 → vien plazma ar eritrocitai',
+    'Šviežias visas kraujas renkamas tik tada, kai šaldyto kraujo nėra',
+    'Paskirstyti vaidmenys: vienas medikas gydo sužeistąjį, kitas renka kraują',
+    'Hipotermijos prevencija pradėta',
+    'Jei įmanoma, prieš pirmąjį vienetą paimtas paženklintas recipiento kraujo mėginys'
+   ]
+  },
+  {
+   id: 'b', l: 'B', pav: 'Grupė', pil: 'Kraujo grupės nustatymas EldonCard kortele',
+   sub: 'Nustatoma ir donorui, ir recipientui (išskyrus atvejus, kai skiriamas mažo titro 0 grupės kraujas ir grupės nustatymas tik uždelstų gaivinimą). Įgūdis #7.',
+   items: [
+    'Užsimauti pirštines',
+    'Patikrinti rinkinį: išvaizda, galiojimo laikas, turinys',
+    K('Ant kortelės užrašyti žmogaus vardą, pavardę, ID ir datą prieš lašinant kraują'),
+    'Pripildyti lašintuvą vandeniu',
+    'Į kiekvieną iš keturių apskritimų įlašinti po vieną lašą vandens',
+    'Alkoholio servetėle dezinfekuoti piršto galiuką (geriausia nedominuojančios rankos)',
+    'Nusukti lanceto dangtelį, tvirtai įdurti į piršto galiuko minkštimą, lancetą išmesti į aštrių atliekų konteinerį',
+    'Suspausti pirštą ir lazdele paimti nedidelį kiekį kraujo',
+    'Kraują įdėti į pirmąjį apskritimą ir maišyti apie 10 s, paskirstant iki apskritimo krašto',
+    K('Pakartoti su kitais trimis apskritimais, kiekvienam nauja lazdele (pakartotinai naudojant lazdelę reagentai susimaišo ir testas negalioja)'),
+    'Kortelę švelniai kreipti kiekviena kryptimi po 10 s, iš viso 40 s',
+    'Skaityti, kol kortelė dar šlapia: palyginti keturis apskritimus (anti-A, anti-B, anti-D, kontrolė) su rinkinio lentele',
+    K('Kontroliniame apskritime agliutinacijos neturi būti; jei yra, testas negalioja ir kartojamas su kitu rinkiniu'),
+    'Ant kortelės užrašyti AB0 ir RhD grupę',
+    'Uždengti kortelę plėvele, pridėti prie sužeistojo TCCC kortelės (DD 1380) ir užrašyti rezultatus'
+   ],
+   tbl: tbl(['Anti-A', 'Anti-B', 'Anti-D', 'Kontrolė', 'Grupė'], [
+    ['−', '−', '+ / −', '−', '0 RhD + / −'],
+    ['+', '−', '+ / −', '−', 'A RhD + / −'],
+    ['−', '+', '+ / −', '−', 'B RhD + / −'],
+    ['+', '+', '+ / −', '−', 'AB RhD + / −'],
+    ['bet koks', 'bet koks', 'bet koks', '+', 'Negalioja: kartoti']
+   ], 'EldonCard rezultatų skaitymas: + agliutinacija, − nėra agliutinacijos. Anti-D + → RhD+, anti-D − → RhD−.'),
+   warn: 'Žetone nurodyta grupė – tik palyginimui, ne perpylimo pagrindas.'
+  },
+  {
+   id: 'c', l: 'C', pav: 'Donoras', pil: 'Donoro atranka ir ženklinimas', inp: 1,
+   items: [
+    K('Donoro pirmenybė: iš anksto ištirtas mažo titro 0 grupės → iš anksto ištirtas tos pačios grupės → ištirtas netitruotas 0 grupės → neištirtas tik kraštutiniu atveju (sprendimą užrašyti)'),
+    K('Tapatybė: vardas, pavardė, ID; EldonCard rezultatas sutampa su informacija donorų sąraše'),
+    'Greita patikra: jaučiasi gerai, nekarščiuoja, nesužeistas, nedehidratuotas, nedavė kraujo per 8 savaites (56 d.), nėra būtinas užduočiai',
+    'Iš vieno donoro imamas vienas vienetas (du tik kraštutiniu atveju, užrašius)',
+    'Donoras sėdi ar guli patogiai, ranka ištiesta ir atremta',
+    K('Kraujo maišelio etiketė užpildyta prieš dūrį: donoro vardas, pavardė, kraujo grupė, ID, data, laikas, kraują imančiojo vardas'),
+    K('Etiketė perskaityta garsiai, donoras patvirtino teisingumą'),
+    'Jei vienu metu keli donorai: ta pati unikali raidė ar skaičius ant donoro rankos ir maišelio'
+   ],
+   warn: 'Grupė neaiški ar nesutampa su donorų sąrašu – donoro nenaudoti; informuokite gydytoją.'
+  },
+  {
+   id: 'd', l: 'D', pav: 'Paėmimas', pil: 'Kraujo paėmimas', tm: 't1',
+   items: [
+    'Veninis turniketas ant žąsto',
+    'Dezinfekuoti dūrio vietą, leisti išdžiūti; toliau laikytis sterilumo',
+    K('Sistemą užspausti 5–7,5 cm nuo adatos (kad nepatektų oro ir neištekėtų antikoaguliantas); arti adatos užrišti laisvą mazgą'),
+    'Maišelį padėti žemiau donoro širdies (ant žemės): kuo žemiau, tuo greičiau pildosi',
+    'Nuimti adatos dangtelį, durti 16 G adata, nuosklemba į viršų; patvirtinimas – kraujas teka į vamzdelį',
+    'Atleisti spaustuką, fiksuoti adatą. Alternatyva: maišelio adatą įvesti į jau esamos kaniulės jungtį',
+    'Kas kelias akimirkas švelniai siūbuoti maišelį iš šono į šoną (citratas susimaišo su krauju)',
+    'Donorui duoti gerti (≥ 0,5 l)',
+    'Stebėti donorą: galvos svaigimas, pykinimas, blyškumas, alpimas → prireikus stabdyti donaciją',
+    K('Pripildyti 450 ml ± 10 %: zip-tie apie maišelio vidurį (tėkmė sustoja) arba 25 cm virvutė (galai atsiskiria) arba svarstyklės (~585 g)')
+   ],
+   note: 'Kodėl svarbus tikslus kraujo kiekis: perpildytas maišelis sukreša (citrato neužtenka); nepripildytas atneša recipientui citrato perteklių (hipokalcemija).'
+  },
+  {
+   id: 'e', l: 'E', pav: 'Uždarymas', pil: 'Maišelio uždarymas ir perdavimas',
+   items: [
+    'Atleisti veninį turniketą, užspausti vamzdelį',
+    'Ištraukti adatą (ar atjungti nuo jungties), išmesti į aštrių atliekų konteinerį; dūrio vietą spausti, uždėti tvarstį',
+    'Vamzdelį užrišti dviem paprastais mazgais 2,5–5 cm atstumu',
+    K('Antras tapatybės patikrinimas: maišelio etiketė sutikrinta su recipiento grupe, prieš perduodant maišelį'),
+    'Maišelį nedelsiant perduoti transfuzijai',
+    'Jei nepanaudojamas iš karto: kambario temperatūroje sunaudoti per 24 h (kitaip sunaikinti) arba per 8 h atšaldyti iki 1–6 °C'
+   ]
+  },
+  {
+   id: 'f', l: 'F', pav: 'Transfuzija', pil: 'Transfuzija', tm: 't2',
+   items: [
+    'Patikrinti: kraujavimas sustabdytas, veninė prieiga veikia, traneksamo rūgštis suleista',
+    K('Naudoti tik kraujo perpylimo sistemą su 170–210 µm filtru'),
+    'Sistemą prijungti per šildytuvą, nustatytą 38 °C',
+    'Sistemą į maišelį įdurti atsargiai (per jėgą galima pradurti maišelį kiaurai)',
+    K('Užpildyti sistemą krauju arba 0,9 % NaCl; Ringerio laktato toje pačioje linijoje nelašinti; Y sistemos antrą šaką laikyti užspaustą'),
+    'Šviežią visą kraują lašinti savitaka; greitį lemia sužeistojo atsakas',
+    K('Pirmąsias minutes likti šalia paciento ir stebėti reakcijas (G skyrius)'),
+    K('Po pirmojo kraujo vieneto kalcis 1 g į veną ar į kaulą: 30 ml 10 % kalcio gliukonato arba 10 ml 10 % kalcio chlorido (chloridas sukelia nekrozę, jei patenka už kraujagyslės)'),
+    K('Po kiekvieno vieneto pakartotinai įvertinti ar pasiektas tikslas: čiuopiamas stipininės arterijos pulsas, pagerėjusi sąmonė arba sistolinis AKS 100 mm Hg'),
+    'Įtariant galvos smegenų traumą: sistolinis AKS > 100 mm Hg arba normalus stipininės arterijos pulsas (TCCC 2026); PCC (JTS DCR) – sAKS ≥ 110 mm Hg (#32)',
+    'Tikslas nepasiektas → kitas vienetas, kitas donoras; pasiektas → stabdyti, pritvirtinti prieigą, šildyti',
+    'Šokas pasikartoja → patikrinti visas kraujavimo stabdymo priemones, kartoti',
+    'Užrašyti DD 1380 kortelėje: produktas, vieneto ID, laikas, kalcis'
+   ],
+   warn: 'Kraujas be filtro ir šildytuvo – ne; pamirštas kalcis – dažna klaida.'
+  },
+  {
+   id: 'g', l: 'G', pav: 'Reakcijos', pil: 'Transfuzijos reakcijos',
+   sub: 'Šoke esančiam sužeistajam tachikardija nepadeda atpažinti reakcijos; užuomina yra netikėtas pablogėjimas pradėjus lašinti vienetą.',
+   items: [
+    K('Įtarus bet kokią reakciją: nedelsiant sustabdyti transfuziją'),
+    'Kraują pakeisti 0,9 % NaCl arba Ringerio laktato tirpalu',
+    'Maišelį ir sistemą pasilikti su sužeistuoju vėlesniam tyrimui',
+    'Būklei stabilizavusis, ieškoti kito suderinamo produkto ir tęsti',
+    'Reakciją ir gydymą užrašyti DD 1380 kortelėje'
+   ],
+   tbl: tbl(['Reakcija', 'Požymiai', 'Veiksmai'], [
+    ['Anafilaksinė', 'Dilgėlinė, niežulys (anksti), stridoras, švokštimas, dusulys, hipotenzija', 'Epinefrinas 0,3 mg (0,3 ml 1:1000) į raumenis, šlaunyje; prireikus kartoti kas 5–10 min. Antihistaminikas (difenhidraminas 25 mg) į raumenis ar lėtai į veną. Apsvarstyti metilprednizoloną 10–40 mg lėtai į veną. Stebėti kvėpavimo takus'],
+    ['Ūminė hemolizinė', 'Pykinimas (anksti), karščiavimas, skausmas rankoje, krūtinėje ar nugaroje, blogėjanti hipotenzija, kraujavimas iš dūrio vietų', 'Skysčiai, kraujotakos palaikymas; pakartotinai patikrinti grupes ir etiketes'],
+    ['Lengva alerginė', 'Tik dilgėlinė ar niežulys', 'Pristabdyti, antihistaminikas; jei nurimo, tęsti']
+   ], 'Klasikinė triada (karščiavimas, šono skausmas, raudonas ar rudas šlapimas) lauke pasitaiko retai (TCCC CMC 11).')
+  },
+  {
+   id: 'h', l: 'H', pav: 'Įrašai', pil: 'Donoro priežiūra ir dokumentavimas',
+   items: [
+    'Spausti dūrio vietą; jei svaigsta galva, paguldyti',
+    'Donorui duoti valgyti ir gerti',
+    'Po vieno vieneto donoras gali tęsti užduotį; jei įmanoma, kurį laiką vengti aktyvių kovinių veiksmų',
+    'Užregistruoti donaciją; sekančias 8 savaites (56 d.) visas kraujas nedonuojamas',
+    K('Užrašyti: donoras, recipientas, vieneto ID, abiejų grupės, laikai, tūris, reakcijos, sprendimą priėmęs asmuo'),
+    'Donoro retrospektyvius mėginius išsiųsti į licencijuotą laboratoriją infekcijų tyrimams',
+    'Neištirto šviežio viso kraujo recipientui: infekcijų tyrimai kuo greičiau ir po 3, 6 bei 12 mėn.'
+   ]
+  }
+ ],
+ saltiniai: [
+  ['Kontrolinis sąrašas „Šviežio viso kraujo paėmimas ir transfuzija TCCC sąlygomis“ (v3, kuopos medžiaga)', ''],
+  ['TCCC CMC 11 modulis: Hemorrhagic Shock Fluid Resuscitation in TFC (tccc.org.ua, originalas deployedmedicine.com)', 'https://tccc.org.ua/en/guide/module-11-hemorrhagic-shock-fluid-resuscitation-in-tactical-field-care-tfc-cmc'],
+  ['TCCC CMC įgūdžių kortelė: Blood Typing Using an EldonCard (2021)', 'https://tccc.org.ua/files/uploads/tccc-cmc11/skill-card-tactical-field-care-determining-blood-type-en.pdf'],
+  ['11.4 Donor Blood Collection, vaizdo įrašas (tccc.org.ua)', 'https://tccc.org.ua/en/guide/donor-blood-collection-cmc'],
+  ['JTS Whole Blood Transfusion CPG ID 21 (2018)', 'https://tccc.org.ua/files/downloads/whole-blood-transfusion-cpg-en.pdf'],
+  ['TCCC gairės, 2026 m. gegužės 1 d. (NAEMT)', 'https://www.naemt.org/docs/default-source/tccc/tccc-guidelines-_-updated-may-2026.pdf?sfvrsn=4b2afd93_1'],
+  ['JTS CPG „Prehospital Blood Transfusion“ (2020-10-30), JSOM 21(4)', 'https://jsomonline.org/?p=12616'],
+  ['JTS Damage Control Resuscitation Quick Reference Guide (Medics/Corpsmen, 2023)', 'https://jts.health.mil/assets/docs/damage_control/Damage_Control_Resus_Quick_Reference_Guide_Medics_Corpsmen_2023.pdf']
+ ],
+ nuorodos: [
+  ['#/pilnas-kraujas/mokymasis', 'Mokymosi medžiaga', 'Krešėjimas, šokas, kada transfuzuoti, produktai'],
+  ['#/igudis/7', 'Viso kraujo perpylimas lauke (gyvasis kraujo bankas)', 'Įgūdis #7'],
+  ['#/pacientas?t=sks', 'Skysčių balansas', 'Perpiltas kraujas – „Kraujas / produktai“'],
+  ['#/vaistas/kalcis', 'Kalcio gliukonatas', 'Po pirmojo vieneto']
+ ],
+ kursoNuorodos: [
+  ['#/igudis/7', 'Viso kraujo perpylimas lauke (gyvasis kraujo bankas)', 'Įgūdis #7'],
+  ['#/igudis/6', 'Šokas PCC metu: gaivinimas ir jo tikslai', 'Įgūdis #6'],
+  ['#/igudis/32', 'Galvos smegenų trauma', 'Įgūdis #32 – AKS tikslai']
+ ],
+ // Mokymosi medžiaga – kuopos transfuzijų kurso paskaita „Kraujas, šokas ir transfuzija: nuo fiziologijos iki vaikščiojančio kraujo banko“ (2026-11)
+ kursas: [
+  {
+   id: 'eiga', pav: 'Eiga trumpai: dvi grandys',
+   html: '<p>Kraują renka vienas medikas, sužeistąjį gydo kitas – abi grandys vyksta lygiagrečiai ir susitinka prie pirmojo vieneto.</p>' +
+    '<div class="tw"><table><tr><th>Donoro grandis (kraują imantis)</th><th>Sužeistojo grandis (gydantis medikas)</th></tr>' +
+    '<tr><td><b>Pasirinkti iš anksto ištirtą donorą</b><br>Pirma mažo titro 0; vienas vienetas donorui</td><td><b>Sprendimas dėl šviežio viso kraujo</b><br>Šokas ar bloga tendencija; sprendžia vadovas</td></tr>' +
+    '<tr><td><b>Donoro grupė EldonCard kortele</b><br>Rezultatas turi atitikti sąrašo įrašą</td><td><b>Tiltas: stabdyti, traneksamo rūgštis</b><br>Liofilizuota plazma, jei yra; šildyti</td></tr>' +
+    '<tr><td><b>Paženklinti, perskaityti garsiai</b><br>Vardas, grupė, ID numeris, data ir laikas</td><td><b>Paimti mėginį, nustatyti grupę</b><br>EldonCard prieš skiriant bet kokį kraują</td></tr>' +
+    '<tr><td><b>Paimti 450 ml ± 10 %</b><br>16 G adata, maišelis žemai, siūbuoti, gerti; pripildymas: svarstyklės, virvutė ar dirželis</td><td><b>Paruošti prieigą ir sistemą</b><br>18 G į veną ar į kaulą; 170–210 µm filtras; kalcis ir reakcijų vaistai paruošti</td></tr>' +
+    '<tr><td><b>Užsandarinti, antras patikrinimas</b><br>Du mazgai; etiketė sutikrinta su grupe</td><td></td></tr></table></div>' +
+    '<p><b>Toliau kartu:</b> lašinti savitaka; kalcis 1 g po pirmojo vieneto; atidžiai stebėti pirmas minutes; po kiekvieno vieneto vertinti tikslus → dokumentuoti ir stebėti toliau (donoras 8 savaites neaukoja; recipientui infekcijų tyrimai po 3, 6 ir 12 mėn.).</p>' +
+    '<h3>Gaivinimo algoritmas</h3><ol>' +
+    '<li><b>Atpažintas hemoraginis šokas</b> – silpnas ar nečiuopiamas stipininis pulsas arba pakitusi sąmonė be galvos sužalojimo</li>' +
+    '<li>Stabdyti kraujavimą; prieiga į veną ar kaulą</li>' +
+    '<li>Traneksamo rūgštis 2 g lėtai – per 3 h nuo sužalojimo; kraujo dėl jos neuždelsti</li>' +
+    '<li>Vienas vienetas, sušildytas iki 38 °C – geriausias turimas produktas (TCCC pirmenybės tvarka: 1 šaldytas mažo titro 0 visas kraujas; 2 šviežias mažo titro 0 visas kraujas; 3 plazma, eritrocitai, trombocitai 1:1:1; 4 plazma ir eritrocitai 1:1; 5 vien plazma ar vien eritrocitai)</li>' +
+    '<li>Kalcis 1 g po pirmojo vieneto – 30 ml 10 % gliukonato ar 10 ml 10 % chlorido</li>' +
+    '<li><b>Tikslai pasiekti?</b> (stipininis pulsas, sąmonė, AKS ~100, tendencija) Ne → kitas vienetas; taip → sustoti, šildyti, dažnai vertinti</li></ol>'
+  },
+  {
+   id: 'kres', pav: 'Kraujas ir krešėjimas',
+   html: '<p><b>Kraujo funkcijos:</b> pernešimo (deguonis, maisto medžiagos – į audinius; anglies dioksidas, apykaitos produktai – iš jų), homeostazės palaikymo (pH, vandens ir elektrolitų pusiausvyra, kūno temperatūra) ir apsauginė (hemostazė saugo nuo nukraujavimo, imuninė sistema – nuo svetimų medžiagų, infekcijų, navikų).</p>' +
+    '<p><b>Sudėtis:</b> eritrocitai (deguonies pernaša), leukocitai (imunitetas), trombocitai (pirminė hemostazė), plazma su baltymais – krešėjimo faktoriais ir fibrinogenu. Hematokritas – eritrocitų dalis kraujo tūryje.</p>' +
+    '<h3>Kaip susidaro krešulys</h3><ol>' +
+    '<li><b>Trombocitų adhezija.</b> Pažeidus kraujagyslės sienelę trombocitai sukontaktuoja su kolagenu, limpa prie pažeistos vietos – prasideda krešulio formavimasis.</li>' +
+    '<li><b>Trombocitų aktyvavimas.</b> Prilipę trombocitai išskiria medžiagas, kurios aktyvuoja juos pačius ir aplinkinius; keičiasi jų forma, kad galėtų sulipti tarpusavyje. Lygiagrečiai aktyvuojama koaguliacijos kaskada.</li>' +
+    '<li><b>Trombocitų agregacija.</b> Sulipę trombocitai sudaro minkštą trombą.</li>' +
+    '<li><b>Krešulio stabilizacija.</b> Koaguliacijos kaskada (išorinis ir vidinis keliai → X faktorius → protrombinas (II) virsta trombinu (IIa) → fibrinogenas (I) virsta fibrinu, kurį sutvirtina XIII faktorius). Fibrino tinklas sutvirtina trombą, jame įstringa kraujo ląstelės.</li>' +
+    '<li><b>Krešulio suardymas (fibrinolizė).</b> Kraujagyslės sienelė išskiria fibriną skaidančias medžiagas. Sunki trauma ir šokas skatina per greitą ir per intensyvų jų išsiskyrimą – krešuliai tirpsta taip pat greitai, kaip susidaro. <b>Traneksamo rūgštis blokuoja fibrino skaidymą, todėl krešulys išlieka.</b></li></ol>' +
+    '<h3>Traumos sukelta koaguliopatija</h3><div class="tw"><table><tr><th></th><th>Kodėl sutrinka krešėjimas</th><th>Ką daryti</th></tr>' +
+    '<tr><td><b>Hipotermija</b></td><td>Žemiau 35 °C krešėjimo faktorių ir trombocitų aktyvumas staiga krenta</td><td>Hipotermijos profilaktika, šildyti skysčius ir kraują</td></tr>' +
+    '<tr><td><b>Acidozė</b></td><td>Mažėjantis kraujo pH blogina krešėjimo faktorių aktyvumą</td><td>Atkurti audinių perfuziją krauju</td></tr>' +
+    '<tr><td><b>Sunaudojimas ir praskiedimas</b></td><td>Krešėjimo faktoriai, fibrinogenas ir trombocitai prarandami ir praskiedžiami</td><td>Sustabdyti kraujavimą, skirti visą kraują arba komponentus, vengti kristaloidų</td></tr>' +
+    '<tr><td><b>Hipokalcemija</b></td><td>Kalcis būtinas daugeliui krešėjimo etapų ir širdies veiklai</td><td>1 g kalcio po pirmojo kraujo vieneto</td></tr></table></div>'
+  },
+  {
+   id: 'sokas', pav: 'Hemoraginis šokas',
+   html: '<p>Kraujo netekimas → ↓ cirkuliuojančio kraujo tūris → ↓ veninio kraujo grįžimas į širdį → ↓ širdies minutinis tūris → ↓ audinių perfuzija → ↓ deguonies tiekimas → ląstelių funkcijos sutrikimas.</p>' +
+    '<p><b>Deguonies tiekimas (DO₂) = širdies minutinis tūris × arterinio kraujo deguonies kiekis.</b> Kraujavimas paveikia abi lygties dalis: ↓ kraujo tūris → ↓ minutinis tūris; ↓ eritrocitų ir hemoglobino → ↓ kraujo gebėjimas pernešti deguonį. Todėl skystis be eritrocitų deguonies pernašos neatkuria.</p>' +
+    '<h3>Kompensaciniai mechanizmai</h3><ol>' +
+    '<li><b>Veninis rezervas.</b> Venose yra 2/3 viso kraujo. Kraujuojant venų sienelių lygieji raumenys susitraukia ir grąžina į kraujotaką ~20 % kraujo tūrio. Jokie gyvybiniai rodikliai to neparodo – tai I klasė: sužeistasis kraujuoja, bet rodikliai normalūs.</li>' +
+    '<li><b>ŠSD didėja</b> – mažesnis kraujo kiekis cirkuliuoja greičiau. Tai pirmas išmatuojamas šoko požymis ir II klasės pradžia.</li>' +
+    '<li><b>Kvėpavimas</b> – kiek dažnesnis, bet labiausiai keičiasi pobūdis: gilus, su dideliais įkvėpimais, kaip po rimto sporto.</li>' +
+    '<li><b>Arterijos siaurėja</b> – sistolinis spaudimas dar laikosi, diastolinis kyla, pulsinis spaudimas mažėja.</li>' +
+    '<li><b>Širdies raumens darbas didėja</b> – širdis susitraukinėja iš visų jėgų (echoskopijoje sistolės metu skilvelių sienelės beveik susiliečia).</li></ol>' +
+    '<h3>Ką vertinti</h3><ul>' +
+    '<li><b>ŠSD.</b> Tachikardija santykinė: vadovėlinė riba 100 k/min, bet treniruotam kariui ir 80 k/min gali būti tachikardija. Skausmas, baimė, stresas taip pat greitina pulsą. <b>Auksinė taisyklė: sužeistasis su tachikardija kraujuoja, kol neįrodyta kitaip.</b></li>' +
+    '<li><b>Kvėpavimas.</b> Norma 14–20 k/min; pobūdis svarbesnis už dažnį. Gilus, su atodūsiais – kompensacija. Dažnas paviršinis ~30–40 k/min – vėlyvas požymis: sąmonė jau prarasta arba tuoj bus prarasta.</li>' +
+    '<li><b>Kapiliarų prisipildymas:</b> I klasėje normalus, II – kiek pailgėjęs (rankos šiltos), III – aiškiai pailgėjęs, rankos šaltos ir baltos.</li>' +
+    '<li><b>Ortostatinė reakcija:</b> pasodinus svaigsta galva, pykina, beveik alpsta ar atsisako sėstis – III klasė arba artėjimas prie jos.</li>' +
+    '<li><b>Diurezė</b> – jautrus perfuzijos rodiklis, bet reikia bent valandos, todėl vertinga stebint dinamiką: sveikas hidratuotas karys ~40–70 ml/h, II klasėje ~20–30 ml/h, III – ≤ 15 ml/h.</li>' +
+    '<li><b>Sąmonė.</b> Sužeistasis su šautine žaizda ar amputacija neturėtų būti mieguistas. Blogėjant smegenų kraujotakai dažnai atrodo „girtas“. Jautriausias požymis – nuotaikos pokytis: prieš 10 min juokavo, dabar tylus ir nebepanašus į save.</li></ul>' +
+    '<h3>Pulsinis spaudimas</h3><div class="tw"><table><tr><th>AKS</th><th>Pulsinis spaudimas</th><th>Interpretacija</th></tr>' +
+    '<tr><td>120/80</td><td>40</td><td>Norma</td></tr><tr><td>120/90</td><td>30</td><td>Prasideda arterijų susitraukimas</td></tr><tr><td>120/100</td><td>20</td><td>Arterijos labai susitraukusios, artėja dekompensacija</td></tr></table></div>' +
+    '<p>Jaunam sužeistajam link 100 mm Hg artėjantis diastolinis spaudimas įspėja, kad kompensacija arti ribos, net jei sistolinis „geras“. Sistolinis laikosi, diastolinis kyla – o tada viskas sugriūva.</p>' +
+    '<h3>Šoko klasės</h3><div class="tw"><table class="w"><tr><th></th><th>I</th><th>II</th><th>III</th><th>IV</th></tr>' +
+    '<tr><td><b>Kraujo netekimas</b></td><td>&lt; 750 ml (&lt; 15 %)</td><td>750–1 500 ml (15–30 %)</td><td>1 500–2 000 ml (30–40 %)</td><td>&gt; 2 000 ml (&gt; 40 %)</td></tr>' +
+    '<tr><td><b>Kompensuotas?</b></td><td>Taip</td><td>Taip</td><td>Ne</td><td>Ne</td></tr>' +
+    '<tr><td><b>Kompensacija</b></td><td>Veninis rezervas</td><td>ŠSD, arterijų susitraukimas, kontraktilumas, kvėpavimas</td><td>Visi rezervai ir nebeišlaiko</td><td>Išsekę</td></tr>' +
+    '<tr><td><b>ŠSD</b></td><td>Normalus</td><td>Padažnėjęs (&gt; 100 arba lyginant su baziniu)</td><td>≥ 120</td><td>150–160+</td></tr>' +
+    '<tr><td><b>Sistolinis AKS</b></td><td>Normalus</td><td>Normalus</td><td>Ima mažėti</td><td>Labai žemas, neišmatuojamas</td></tr>' +
+    '<tr><td><b>Pulsinis spaudimas</b></td><td>Normalus</td><td>Mažėja</td><td>Labai mažas (~20)</td><td>—</td></tr>' +
+    '<tr><td><b>Kapiliarų prisipildymas</b></td><td>Normalus</td><td>Vangesnis</td><td>Pailgėjęs, šaltos baltos rankos</td><td>—</td></tr>' +
+    '<tr><td><b>Kvėpavimas</b></td><td>14–20</td><td>Dažnesnis ir gilesnis</td><td>Dažnas</td><td>Labai dažnas, paviršinis</td></tr>' +
+    '<tr><td><b>Diurezė</b></td><td>Normali</td><td>~20–30 ml/h</td><td>≤ 15 ml/h</td><td>—</td></tr>' +
+    '<tr><td><b>Sąmonė</b></td><td>Normali</td><td>Nerimas, įtampa</td><td>Sumišęs, „girtas“</td><td>Letargija</td></tr></table></div>' +
+    '<h3>Šoko indeksas</h3><p><b>ŠI = ŠSD (k/min) ÷ sistolinis AKS (mm Hg).</b> Norma 0,5–0,7. <b>ŠI ≥ 1,0 – ruoškite kraują; ŠI ≥ 1,4 – tikėtina masinė transfuzija.</b></p>' +
+    '<h3>Kur čiuopiamas pulsas</h3><div class="tw"><table><tr><th>Čiuopiamas pulsas</th><th>Apytikslis sAKS</th></tr>' +
+    '<tr><td>Tik miego arterija (nei šlaunies, nei stipininės) – gilus šokas</td><td>≈ 60</td></tr>' +
+    '<tr><td>Šlaunies ir miego arterijos, stipininės nėra</td><td>≈ 70</td></tr>' +
+    '<tr><td>Stipininė arterija</td><td>≥ 80</td></tr>' +
+    '<tr><td>Pėdos nugarinė arterija – tolimiausia, dingsta anksti</td><td></td></tr></table></div>' +
+    '<p class="muted">Skaičiai orientaciniai. TCCC: silpnas ar nečiuopiamas stipininis pulsas = šokas.</p>'
+  },
+  {
+   id: 'kada', pav: 'Kada pradėti, kada ne, kada sustoti',
+   html: '<h3>Kada pradėti transfuziją</h3><ul><li>Sistolinis AKS &lt; 100 mm Hg</li><li>ŠSD &gt; 100 k/min</li><li>Trinkanti sąmonė</li><li>Sužeidimo pobūdis: amputacija virš kelio (ypač įtariant dubens traumą), daugybinės amputacijos, penetruojantys krūtinės ar pilvo sužeidimai</li><li>Teigiamas eFAST &gt; 2 taškuose</li></ul><p class="muted">JTS Damage Control Resuscitation CPG ID 18. TCCC kriterijus lauke – silpnas ar nečiuopiamas stipininis pulsas arba pakitusi sąmonė be galvos traumos.</p>' +
+    '<h3>Kokia tendencija?</h3><p><b>Niekada nespręskite pagal vieną duomenų tašką.</b> Du ar daugiau rodiklių, besikeičiančių bloga linkme, situacijoje, kuri turi prasmę – reikia imtis priemonių. Stebėkite: pulsą (lyginant su baziniu), AKS ir pulsinį spaudimą, kvėpavimo kokybę ir dažnį, sąmonę ir nuotaiką, hematomos dydį, kapiliarų prisipildymą, diurezę.</p>' +
+    '<h3>Kada netransfuzuoti</h3><p>Jei II klasės šoko sužeistojo kraujavimas tikrai sustabdytas, galima stebėti:</p><ol><li>Įsitikinti, kad išorinis kraujavimas sustabdytas (turniketas, tamponavimas, spaudžiamasis tvarstis laiko).</li><li>Aktyviai atmesti vidinio kraujavimo vietas: krūtinės ląstą, pilvą, retroperitoninį tarpą ir dubenį, šlaunis. Hematomos kraštą pažymėti rašikliu.</li><li>Kompensuotą sužeistąjį su sustabdytu kraujavimu ribotų išteklių sąlygomis stebėti, pakartotinai tikrinant gyvybinius požymius, hematomas ir kitas galimo kraujavimo vietas.</li></ol><p>Jei kraujo yra atliekamo, skirti jį tokiam pacientui nėra klaida, bet nėra ir būtina.</p>' +
+    '<h3>Kada sustoti</h3><ul><li>Pagerėjusi sąmonė</li><li>Čiuopiamas stipininės arterijos pulsas</li><li>Sistolinis AKS apie 100 mm Hg</li></ul><p class="muted">JTS DCR CPG ID 18; TCCC CMC 11. Galvos smegenų traumai – TCCC 2026 sAKS &gt; 100 mm Hg; PCC (JTS DCR) – sAKS ≥ 110 mm Hg (įgūdis #32).</p>'
+  },
+  {
+   id: 'prod', pav: 'Kraujo produktai',
+   html: '<p>Transfuzuojame dėl trijų priežasčių: kad atkurtume <b>deguonies pernašą</b>, <b>hemostazę</b> ir <b>cirkuliuojančio kraujo tūrį</b>.</p>' +
+    '<div class="tw"><table class="w"><tr><th>Komponentas</th><th>Ką paveikia</th><th>Laikymas</th><th>Tinkamumo laikas</th></tr>' +
+    '<tr><td>Eritrocitų masė</td><td>Deguonies pernašą</td><td>2–6 °C</td><td>35–42 d.</td></tr>' +
+    '<tr><td>Trombocitai</td><td>Pirminę hemostazę</td><td>20–24 °C, maišomi</td><td>5 d. (iki 7 d., taikant bakteriologinę patikrą ar patogenų inaktyvaciją)</td></tr>' +
+    '<tr><td>Plazma</td><td>Krešėjimo faktorius, fibrinogeną, tūrį</td><td>≤ −25 °C</td><td>Užšaldyta – iki 36 mėn.; atšildyta – kelios dienos</td></tr>' +
+    '<tr><td>Krioprecipitatas</td><td>Fibrinogeną ir faktorius</td><td>≤ −25 °C</td><td>Kaip plazmos</td></tr>' +
+    '<tr><td>Visas kraujas</td><td>Visa tai viename maišelyje</td><td>2–6 °C</td><td>21 d. (CPD), 35 d. (CPDA-1)</td></tr></table></div>' +
+    '<h3>Visas kraujas ar komponentai 1:1:1?</h3><div class="tw"><table><tr><th>Rodiklis</th><th>Šviežias visas kraujas (1 vnt.)</th><th>Komponentai 1:1:1</th></tr>' +
+    '<tr><td>Tūris</td><td>513 ml</td><td>635 ml</td></tr><tr><td>Hemoglobinas</td><td>~123 g/l</td><td>~90 g/l</td></tr><tr><td>Hematokritas</td><td>37 %</td><td>28 %</td></tr>' +
+    '<tr><td>Trombocitai</td><td>~220 × 10⁹/l</td><td>~95 × 10⁹/l</td></tr><tr><td>Krešėjimo faktorių aktyvumas</td><td>~81 %</td><td>~53 %</td></tr>' +
+    '<tr><td>Fibrinogenas, iš viso</td><td>~780 mg</td><td>~780 mg</td></tr><tr><td>Fibrinogeno koncentracija</td><td>2,4 g/l</td><td>1,7 g/l</td></tr><tr><td>Ne plazmos skysčiai</td><td>~63 ml</td><td>~190 ml</td></tr></table></div>' +
+    '<div class="tw"><table class="w"><tr><th></th><th>Šviežias visas kraujas</th><th>Komponentai 1:1:1</th><th>Ką tai reiškia</th></tr>' +
+    '<tr><td><b>Temperatūra skiriant</b></td><td>Kūno temperatūros (ką tik paimtas)</td><td>Eritrocitai 2–6 °C, plazma atšildyta, trombocitai 20–24 °C</td><td>Šalti komponentai gilina hipotermiją, jei nešildomi</td></tr>' +
+    '<tr><td><b>Donorų skaičius</b></td><td>1</td><td>3 (trombocitų dozė sujungta iš 4–5 donorų)</td><td>Daugiau donorų – daugiau imunologinių reakcijų galimybių</td></tr>' +
+    '<tr><td><b>Trombocitų funkcija</b></td><td>Švieži, visiškai funkcionalūs</td><td>Laikomi 20–24 °C iki 5–7 d.; funkcija laikant mažėja</td><td>Šviežiame kraujyje hemostazė veiksmingiausia</td></tr>' +
+    '<tr><td><b>Logistika lauke</b></td><td>Vienas maišelis, viena sistema; donoras „vaikšto“ kartu</td><td>Šaldymas, plazmos atšildymas, trombocitų maišymas 20–24 °C</td><td>Taktinėmis sąlygomis komponentai sunkiai pasiekiami</td></tr></table></div>' +
+    '<h3>Viso kraujo rūšys ir laikymas</h3><p>ABO grupės specifinis arba mažo titro 0 grupės visas kraujas.</p><ul>' +
+    '<li><b>Šviežias</b> – laikomas kambario temperatūroje; geriausia perpilti per 6–8 val. nuo paėmimo, ne vėliau kaip per 24 val. (kitaip sunaikinti).</li>' +
+    '<li><b>Šaltai laikomas</b> – per 8 val. nuo paėmimo atšaldytas iki 1–6 °C: iki 21 d. su CPD ar CP2D, iki 35 d. su CPDA-1. Gabenant palaikoma 1–10 °C.</li></ul>' +
+    '<p class="muted">JTS Whole Blood Transfusion CPG ID 21: kambario temperatūroje – per 24 val.; šaldyti per 8 val.; 1–6 °C (ES gairėse – 2–6 °C).</p>'
+  },
+  {
+   id: 'grupes', pav: 'Kraujo grupės ir suderinamumas',
+   html: '<div class="tw"><table><tr><th>Recipientas</th><th>Eritrocitai iš</th><th>Plazma iš</th></tr>' +
+    '<tr><td><b>0</b></td><td>0</td><td>0, A, B, AB</td></tr><tr><td><b>A</b></td><td>0, A</td><td>A, AB</td></tr><tr><td><b>B</b></td><td>0, B</td><td>B, AB</td></tr><tr><td><b>AB</b></td><td>0, A, B, AB</td><td>AB</td></tr></table></div>' +
+    '<p><b>Eritrocitai: 0 grupė tinka visiems. Plazma: AB grupė tinka visiems.</b> Visame kraujyje yra ir eritrocitų, ir plazmos, todėl 0 grupės visas kraujas kitos grupės recipientui saugus tik esant mažam anti-A ir anti-B titrui – todėl pirmenybė mažo titro 0 grupės donorams.</p>' +
+    '<p class="muted">EldonCard rezultatų skaitymas – kontrolinio sąrašo B skyriuje.</p>'
+  }
+ ],
+ kursoSaltiniai: [
+  ['Kuopos transfuzijų kurso paskaita „Kraujas, šokas ir transfuzija: nuo fiziologijos iki vaikščiojančio kraujo banko“ (2026-11)', ''],
+  ['JTS Damage Control Resuscitation CPG ID 18', 'https://jts.health.mil/index.cfm/PI_CPGs/cpgs'],
+  ['TCCC CMC 11 modulis: Hemorrhagic Shock Fluid Resuscitation in TFC', 'https://tccc.org.ua/en/guide/module-11-hemorrhagic-shock-fluid-resuscitation-in-tactical-field-care-tfc-cmc'],
+  ['JTS Whole Blood Transfusion CPG ID 21 (2018)', 'https://tccc.org.ua/files/downloads/whole-blood-transfusion-cpg-en.pdf']
+ ],
+ video: [
+  ['Training video for warm, fresh, whole blood transfusion procedures (Steven Schauer, YouTube)', 'https://www.youtube.com/watch?v=5SP8yrdpMb8&t=1396s'],
+  ['11.4 Donor Blood Collection (tccc.org.ua)', 'https://tccc.org.ua/en/guide/donor-blood-collection-cmc']
+ ]
+};
+})();

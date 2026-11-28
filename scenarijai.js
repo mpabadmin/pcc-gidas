@@ -130,7 +130,7 @@ window.ETC.scenarijai = [
       "ok": false
      },
      {
-      "t": "Šviežią pilną kraują iš ištirto O grupės donoro",
+      "t": "Šviežią visą kraują iš ištirto O grupės donoro",
       "ok": true
      },
      {
@@ -208,7 +208,7 @@ window.ETC.scenarijai = [
   "lygis": "CMC",
   "q": [
    {
-    "sit": "Po dviejų pilno kraujo vienetų ir kalcio sužeistasis su šlaunies ir sėdmens žaizdomis atsigavo. Kraujavimas suvaldytas. Svoris – 80 kg, kateteris įvestas.",
+    "sit": "Po dviejų viso kraujo vienetų ir kalcio sužeistasis su šlaunies ir sėdmens žaizdomis atsigavo. Kraujavimas suvaldytas. Svoris – 80 kg, kateteris įvestas.",
     "gp": {
      "Laikas": "T+3 val.",
      "AVPU": "A",
