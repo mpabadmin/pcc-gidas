@@ -1,4 +1,4 @@
-# PCC gidas – turinio failai (v3.11, 2026-11-28)
+# PCC gidas – turinio failai (v3.12, 2026-11-28)
 
 Turinys PCC gidui (1040 medkuopa), parašytas **March gido duomenų formatais**. Įdėkite failus į perstatytos programėlės šaknį vietoje March failų.
 

@@ -14,7 +14,7 @@ const E = window.ETC;
 const sk = (n, t) => `<a href="#/igudis/${n}">${t || 'Įgūdis #' + n}</a>`;
 const vs = (id, t) => `<a href="#/vaistas/${id}">${t}</a>`;
 
-E.versija = '2026-11-28 v3.11 (Kraujo transfuzija: šviežio viso kraujo kontrolinis sąrašas A–H ir mokymosi medžiaga – kaip ETC gide; perpiltas vienetas – į skysčių balansą ir kortelę)';
+E.versija = '2026-11-28 v3.12 (paieška „pilnas kraujas“ randa „visas kraujas“; kraujo transfuzijos įrankis – v3.11)';
 E.programa = 'PCC gidas';
 
 // ───────── FAZĖS ─────────
