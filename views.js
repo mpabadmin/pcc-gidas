@@ -397,7 +397,7 @@ const V = {
     const app = (u, p, t, s) => `<a class="row apr" href="${u}" target="_blank" rel="noopener"><svg class="api" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg><div>${t}<small>${s}</small></div><span class="ar">↗</span></a>`;
     h += '<h2>Kitos programėlės</h2>' +
       app('https://sim.1040medkuopa.lt', 'M3 5h18v12H3zM8 21h8M12 17v4M5 11h3l2-3 2 6 2-3h5', 'SIM', 'Paciento monitoriaus simuliatorius treniruotėms') +
-      app('https://etc.1040medkuopa.lt', 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z', 'ETC gidas', 'Ligoninės traumos komandai') +
+      app('https://role.1040medkuopa.lt', 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z', 'Role 1 gidas', 'Traumos komanda Role 1 punkte') +
       app('https://march.1040medkuopa.lt', 'M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z', 'March gidas', 'TCCC: CUF, TFC, TACEVAC') +
       app('https://apps.1040medkuopa.lt', 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', 'Visos programėlės', 'apps.1040medkuopa.lt – aprašymai ir įdiegimas');
     return h;
