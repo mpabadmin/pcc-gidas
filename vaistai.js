@@ -291,7 +291,7 @@ window.ETC.vaistai = [
     "pakuote": "Ampulės 50 mcg/ml (2 ml = 100 mcg)",
     "pastabos": [
       "Narkotinė medžiaga – apskaita pagal SOP.",
-      "Schema – kaip ETC ir March giduose (ankstesnės TCCC gairės). Kiti šaltiniai – JTS PFC: IV / IO 25–100 mcg kas 30 min – 2 val.",
+      "Schema – kaip Role 1 ir March giduose (ankstesnės TCCC gairės). Kiti šaltiniai – JTS PFC: IV / IO 25–100 mcg kas 30 min – 2 val.",
       "Lygis CPP – kaip March."
     ],
     "susije": [
@@ -1265,7 +1265,7 @@ window.ETC.vaistai = [
       "Nemaitinamam gliukozę matuoti kas 8 val. (JTS ID 70).",
       "Galvos traumai tikslas ~10 mmol/l (JTS TBI PFC).",
       "Kraujo gliukozę matuoti kas valandą, kol stabili; vienas matavimas po gydymo nepakankamas.",
-      "Dozė – kaip ETC gide (NHS / JBDS). Kiti šaltiniai – JTS TBI PFC: 20 g per burną arba 25 g IV / IO, matavimą kartoti po 1 val.; JTS ID 70: gydyti < 4,4 mmol/l."
+      "Dozė – kaip Role 1 gide (NHS / JBDS). Kiti šaltiniai – JTS TBI PFC: 20 g per burną arba 25 g IV / IO, matavimą kartoti po 1 val.; JTS ID 70: gydyti < 4,4 mmol/l."
     ],
     "susije": [
       "insulinas"
